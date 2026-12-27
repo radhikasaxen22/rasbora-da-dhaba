@@ -129,10 +129,12 @@ const supabaseStore: Store = {
   async getCached(cacheKey) {
     const sb = supabaseClient();
     if (!sb) return null;
+    const cutoff = new Date(Date.now() - CACHE_TTL_SECONDS * 1000).toISOString();
     const { data, error } = await sb
       .from('recipe_cache')
       .select('recipe')
       .eq('cache_key', cacheKey)
+      .gt('created_at', cutoff)
       .maybeSingle();
     if (error || !data) return null;
     return data.recipe;
