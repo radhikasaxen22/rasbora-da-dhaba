@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #fbf3e4;
+  --ink: #17120e;
+  --saffron: #f28c28;
+  --green: #1f5c3c;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+::selection {
+  background: #f28c28;
+  color: #17120e;
+}
+
+/* Warm grain overlay for cinematic sections */
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* Chalkboard surface */
+.chalkboard {
+  background-color: #163a2a;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06), transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(242, 140, 40, 0.08), transparent 50%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 4px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 70px rgba(0, 0, 0, 0.35);
+}
+
+/* Order parchi (paper slip) */
+.parchi {
+  background-color: #fffaf0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 37px,
+    rgba(146, 108, 62, 0.11) 37px 38px
+  );
+  box-shadow: 0 12px 30px -12px rgba(23, 18, 14, 0.3);
+}
+.dark .parchi {
+  background-color: #2a211a;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 37px,
+    rgba(255, 224, 170, 0.08) 37px 38px
+  );
+}
+
+/* Metal spice-box rim */
+.spice-tin {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.28), transparent 45%),
+    conic-gradient(from 40deg, #b99562, #f5dfb6, #9c7745, #e9cfa2, #8f6a3c, #f5dfb6, #b99562);
+}
+
+/* Truck-art decorative border */
+.truck-art-border {
+  height: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg width='72' height='12' viewBox='0 0 72 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 6h72' stroke='%23F28C28' stroke-width='1.2' opacity='.55'/%3E%3Cpath d='M12 6l4-4 4 4-4 4zM36 6l4-4 4 4-4 4zM60 6l4-4 4 4-4 4z' fill='%23C8422B' opacity='.8'/%3E%3Ccircle cx='4' cy='6' r='1.6' fill='%231F5C3C'/%3E%3Ccircle cx='28' cy='6' r='1.6' fill='%231F5C3C'/%3E%3Ccircle cx='52' cy='6' r='1.6' fill='%231F5C3C'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+}
+
+/* Saffron CTA shimmer */
+.cta-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.28) 40%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+}
+
+/* Thin custom scrollbar for horizontal card rails */
+.rail::-webkit-scrollbar {
+  height: 6px;
+}
+.rail::-webkit-scrollbar-thumb {
+  background: rgba(242, 140, 40, 0.45);
+  border-radius: 999px;
+}
+.rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Print-friendly recipe sheet */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-recipe,
+  #printable-recipe * {
+    visibility: visible;
+  }
+  #printable-recipe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #17120e !important;
+    background: #fff !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
