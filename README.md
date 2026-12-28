@@ -39,7 +39,7 @@ By default `AI_PROVIDER=auto` uses the free anonymous **Pollinations** text endp
 | --- | --- | --- | --- |
 | `AI_PROVIDER` | No | `auto` | `auto`, `pollinations`, or `gemini` |
 | `AI_API_KEY` | No | — | Gemini API key (server-side only) |
-| `AI_MODEL` | No | `gemini-2.5-flash` | Gemini model name |
+| `AI_MODEL` | No | `gemini-3.5-flash-lite` | Gemini model name |
 | `DAILY_RECIPE_LIMIT` | No | `15` | Free recipes per visitor per UTC day |
 | `REQUEST_COOLDOWN_SECONDS` | No | `4` | Minimum seconds between requests per visitor |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | No | — | Persistent quota + cache via Supabase |

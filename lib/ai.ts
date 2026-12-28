@@ -8,7 +8,7 @@ const GEMINI_TIMEOUT_MS = 18_000;
 const POLLINATIONS_TIMEOUT_MS = 28_000;
 
 function getModel(): string {
-  return process.env.AI_MODEL?.trim() || 'gemini-2.5-flash';
+  return process.env.AI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 }
 
 export function activeProvider(): ProviderName {
