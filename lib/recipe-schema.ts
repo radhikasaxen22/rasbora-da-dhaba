@@ -168,13 +168,21 @@ export function normalizeRecipe(raw: unknown, req: RecipeRequest, source: 'ai' |
     : [];
 
   const allOptional = strArray(obj.missingOptionalIngredients, 8, 120);
+  const unavailable = (req.unavailableIngredients ?? []).map((s) => s.toLocaleLowerCase());
+  const isUnavailable = (name: string) => {
+    const lower = name.toLocaleLowerCase();
+    return unavailable.some((u) => {
+      const escaped = u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}s?([^\\p{L}\\p{N}]|$)`, 'u').test(lower);
+    });
+  };
 
   // Ingredients flagged unavailable are moved to missingOptionalIngredients so we never
   // pretend the user has something they did not provide.
   const ingredients: RecipeIngredient[] = [];
   const missingOptionalIngredients: string[] = [...allOptional];
   for (const ing of rawIngredients) {
-    if (!ing.available) {
+    if (!ing.available || isUnavailable(ing.name)) {
       const label = ing.quantity && ing.quantity !== 'as needed' ? `${ing.name} (${ing.quantity})` : ing.name;
       if (!missingOptionalIngredients.some((m) => m.toLowerCase().includes(ing.name.toLowerCase()))) {
         missingOptionalIngredients.push(label);
@@ -196,14 +204,22 @@ export function normalizeRecipe(raw: unknown, req: RecipeRequest, source: 'ai' |
     );
   }
 
-  // Safety net: strip any instruction mentioning a restricted allergen if a direct conflict slipped through.
-  const safeInstructions = instructions.filter((step) => !isAllergenConflict(step, req.restrictions));
+  for (const name of req.unavailableIngredients ?? []) {
+    if (!missingOptionalIngredients.some((m) => m.toLocaleLowerCase().includes(name.toLocaleLowerCase()))) {
+      missingOptionalIngredients.push(`Nahi hai: ${name}`);
+    }
+  }
+
+  // Safety net: strip any instruction mentioning a restricted allergen or an explicitly unavailable item.
+  const safeInstructions = instructions.filter(
+    (step) => !isAllergenConflict(step, req.restrictions) && !isUnavailable(step),
+  );
   if (safeInstructions.length === 0) {
-    throw new Error('No safe instructions remained after allergy filtering.');
+    throw new Error('No safe instructions remained after filtering.');
   }
 
   const rawSubstitutions = strArray(obj.substitutions, 5, 200).filter(
-    (s) => !isAllergenConflict(s, req.restrictions),
+    (s) => !isAllergenConflict(s, req.restrictions) && !isUnavailable(s),
   );
   const missingSafe = missingOptionalIngredients
     .filter((m) => !isAllergenConflict(m, req.restrictions))

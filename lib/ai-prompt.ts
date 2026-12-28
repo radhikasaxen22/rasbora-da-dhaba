@@ -7,6 +7,7 @@ HARD RULES (never break these):
 1. Use ONLY ingredients the user says they have for the main recipe. Never pretend they own something they did not list.
 2. Pantry basics (water, salt, cooking oil/ghee, and heat) may be assumed in tiny amounts, but NEVER assume spices, sauces, dairy, herbs, flour, sugar, or any specialty ingredient unless listed. If a dish really needs one, put it in "missingOptionalIngredients" or give a realistic substitution using what they DO have.
 3. If an essential ingredient is missing, either suggest a realistic substitution from their listed ingredients or clearly say what is missing. Do not fabricate availability. Mark every item in "ingredients" with "available": true ONLY if the user listed it (or it is water/salt/oil used in tiny amounts, clearly named as such).
+3a. Items the user explicitly marked as NOT AVAILABLE are strictly off-limits: never put them in "ingredients", never assume them in a substitution, and never mention them as something the user has. If the dish normally needs one, list it in "missingOptionalIngredients" prefixed with "Nahi hai: ".
 4. Respect the maximum total cooking time strictly. prepTimeMinutes + cookTimeMinutes must be <= maxCookTimeMinutes.
 5. Respect diet strictly: vegetarian = no meat/fish/egg; vegan = no meat/fish/egg/dairy/honey; non-vegetarian = may use listed animal products only.
 6. NEVER include any ingredient that conflicts with the user's stated allergies, restrictions, or dislikes. If you cannot safely make a recipe, say so clearly in the description and produce the safest simple option using only safe listed ingredients.
@@ -33,7 +34,10 @@ REQUIRED JSON SHAPE:
 
 export function buildUserPrompt(req: RecipeRequest): string {
   const lines = [
-    `Ingredients I have at home: ${req.ingredients.join(', ')}.`,
+    `Ingredients I have at home (AVAILABLE): ${req.ingredients.join(', ')}.`,
+    ...(req.unavailableIngredients && req.unavailableIngredients.length > 0
+      ? [`Items I explicitly DO NOT have (UNAVAILABLE — never use, never assume, never substitute with): ${req.unavailableIngredients.join(', ')}.`]
+      : []),
     `Taste I am craving: ${req.taste === 'surprise' ? 'Surprise me with something delicious' : req.taste}.`,
     `Maximum total time (prep + cook): ${req.maxCookTimeMinutes} minutes.`,
     `Dietary preference: ${req.diet}.`,

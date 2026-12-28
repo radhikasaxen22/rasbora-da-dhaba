@@ -3,6 +3,7 @@ import type { Recipe, RecipeRequest } from '@/types/recipe';
 const VISITOR_KEY = 'rdd:visitor';
 const SAVED_KEY = 'rdd:saved-recipes';
 const CURRENT_KEY = 'rdd:current-recipe';
+const PANTRY_KEY = 'rdd:pantry';
 
 export interface SavedRecipe {
   id: string;
@@ -82,4 +83,27 @@ export function getCurrentRecipe(): { recipe: Recipe; request: RecipeRequest } |
   } catch {
     return null;
   }
+}
+
+export interface PantryState {
+  available: string[];
+  unavailable: string[];
+}
+
+export function getPantry(): PantryState {
+  try {
+    const raw = safeGet(PANTRY_KEY);
+    if (!raw) return { available: [], unavailable: [] };
+    const parsed = JSON.parse(raw) as Partial<PantryState>;
+    return {
+      available: Array.isArray(parsed.available) ? parsed.available.filter((x): x is string => typeof x === 'string').slice(0, 15) : [],
+      unavailable: Array.isArray(parsed.unavailable) ? parsed.unavailable.filter((x): x is string => typeof x === 'string').slice(0, 15) : [],
+    };
+  } catch {
+    return { available: [], unavailable: [] };
+  }
+}
+
+export function setPantry(pantry: PantryState): void {
+  safeSet(PANTRY_KEY, JSON.stringify(pantry));
 }

@@ -12,10 +12,11 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { AvailabilityShelf } from '@/components/AvailabilityShelf';
 import { Kadhai } from '@/components/Kadhai';
 import { MasalaDabba } from '@/components/MasalaDabba';
 import { QuickAddShelf } from '@/components/QuickAddShelf';
-import { getVisitorId, setCurrentRecipe } from '@/lib/client-storage';
+import { getPantry, getVisitorId, setCurrentRecipe, setPantry } from '@/lib/client-storage';
 import { DIET_OPTIONS, LANGUAGE_OPTIONS, LOADING_MESSAGES, TIME_OPTIONS } from '@/lib/site-data';
 import type { Diet, GenerateResponse, Language, Recipe, RecipeRequest, Taste } from '@/types/recipe';
 
@@ -27,6 +28,8 @@ interface Props {
 
 export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true }: Props) {
   const [ingredients, setIngredients] = useState<string[]>(initialRequest?.ingredients ?? []);
+  const [unavailable, setUnavailable] = useState<string[]>(initialRequest?.unavailableIngredients ?? []);
+  const [pantryLoaded, setPantryLoaded] = useState(false);
   const [draft, setDraft] = useState('');
   const [taste, setTaste] = useState<Taste>(initialRequest?.taste ?? 'spicy');
   const [maxCookTimeMinutes, setMaxCookTimeMinutes] = useState(initialRequest?.maxCookTimeMinutes ?? 20);
@@ -40,6 +43,19 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
   const [loadingMessage, setLoadingMessage] = useState(LOADING_MESSAGES[0]);
   const [remainingToday, setRemainingToday] = useState<number | null>(null);
   const [dailyLimit, setDailyLimit] = useState<number | null>(null);
+
+  useEffect(() => {
+    const pantry = getPantry();
+    if (!initialRequest) {
+      if (pantry.available.length > 0) setIngredients(pantry.available);
+      if (pantry.unavailable.length > 0) setUnavailable(pantry.unavailable);
+    }
+    setPantryLoaded(true);
+  }, [initialRequest]);
+
+  useEffect(() => {
+    if (pantryLoaded) setPantry({ available: ingredients, unavailable });
+  }, [ingredients, unavailable, pantryLoaded]);
 
   useEffect(() => {
     const onSelectTaste = (event: Event) => {
@@ -78,6 +94,10 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
 
   const toggleIngredient = (name: string) => {
     const key = name.toLocaleLowerCase();
+    const isUnavailable = unavailable.some((item) => item.toLocaleLowerCase() === key);
+    if (isUnavailable) {
+      setUnavailable((prev) => prev.filter((item) => item.toLocaleLowerCase() !== key));
+    }
     setIngredients((prev) =>
       prev.some((item) => item.toLocaleLowerCase() === key)
         ? prev.filter((item) => item.toLocaleLowerCase() !== key)
@@ -86,6 +106,34 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
           : prev,
     );
     setError(null);
+  };
+
+  const setAvailability = (name: string, state: 'available' | 'unavailable' | 'unknown') => {
+    const key = name.toLocaleLowerCase();
+    setUnavailable((prev) => {
+      const without = prev.filter((item) => item.toLocaleLowerCase() !== key);
+      return state === 'unavailable' && without.length < 15 ? [...without, name] : without;
+    });
+    if (state === 'available') {
+      setIngredients((prev) =>
+        prev.some((item) => item.toLocaleLowerCase() === key)
+          ? prev
+          : prev.length < 15
+            ? [...prev, name]
+            : prev,
+      );
+    } else if (state === 'unknown') {
+      setIngredients((prev) => prev.filter((item) => item.toLocaleLowerCase() !== key));
+    } else {
+      setIngredients((prev) => prev.filter((item) => item.toLocaleLowerCase() !== key));
+    }
+    setError(null);
+  };
+
+  const addCustomAvailability = (name: string, state: 'available' | 'unavailable') => {
+    const cleaned = name.replace(/[<>]/g, '').trim().slice(0, 40);
+    if (cleaned.length < 2) return;
+    setAvailability(cleaned, state);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -111,8 +159,15 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
       return;
     }
 
+    const unavailableKeys = new Set(unavailable.map((item) => item.toLocaleLowerCase()));
+    if (finalIngredients.every((item) => unavailableKeys.has(item.toLocaleLowerCase()))) {
+      setError('Sabhi ingredients unavailable mark hue hain — kam se kam ek item available batayein.');
+      return;
+    }
+
     const request: RecipeRequest = {
       ingredients: finalIngredients,
+      unavailableIngredients: unavailable,
       taste,
       maxCookTimeMinutes,
       diet,
@@ -187,7 +242,16 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
             </span>
           </div>
 
-          <QuickAddShelf ingredients={ingredients} onToggle={toggleIngredient} />
+          <QuickAddShelf ingredients={ingredients} unavailable={unavailable} onToggle={toggleIngredient} />
+
+          <div className="mt-5">
+            <AvailabilityShelf
+              available={ingredients}
+              unavailable={unavailable}
+              onSetAvailability={setAvailability}
+              onAddCustom={addCustomAvailability}
+            />
+          </div>
 
           <div className="mt-5">
             <label htmlFor="ingredient-input" className="sr-only">

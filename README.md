@@ -8,12 +8,16 @@ A mobile-first, AI-powered Indian home-kitchen recipe app. Tell it what is alrea
 
 - **Masala Dabba** round spice-box taste selector (8 moods, including *Surprise Me*).
 - **Quick-Add Shelf** for common hostel staples (`aloo`, `pyaaz`, `tamatar`, `bread`, `Maggi`, `paneer`, `rice`, `egg`).
+- **Availability Check** so each person declares `Haan hai` / `Nahi hai` for items (plus custom items), persisted in localStorage; Chef AI never uses or assumes unavailable items and lists them as `Nahi hai: ...`.
 - **Kadhai theatre** animated loading with dropping ingredients, steam, and sizzle.
 - **Chef AI** with strict ingredient honesty, allergy/restriction filtering, diet and time limits, hostel-mode equipment constraints, and Hinglish/English/Hindi output.
 - **Offline Dhaba Chef** deterministic fallback so the app never breaks when the free AI is busy.
 - **Aaj ka Special** chalkboard recipe card, order-parchi interactive ingredient checklist, numbered steps, tips, and substitutions.
 - **Cooking Mode** full-screen step-by-step with built-in timers and Wake Lock.
-- **Share Card** 1080x1350 PNG recipe card via Web Share API or download.
+- **Sound Mode** hands-free voice reader (`speechSynthesis`) that reads steps aloud with play/pause, prev/next, repeat, speed, and ingredients reading.
+- **Quick Mode** condensed large-text step view for fast cooking.
+- **Done Cooking celebration** pleasant Web Audio chime + thank-you sign-off (`Made by Radhika ✦`).
+- **Share Card** 1080x1350 PNG recipe card with `Made by Radhika ✦` watermark via Web Share API or download.
 - **Local saved recipes**, standalone `/recipe` page, print stylesheet, dark mode, and reduced-motion support.
 - **Persistent rate limiting + cache** on Vercel via Supabase or Upstash Redis REST, with in-memory fallback for local dev.
 

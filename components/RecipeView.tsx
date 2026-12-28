@@ -10,16 +10,21 @@ import {
   Copy,
   ExternalLink,
   Flame,
+  Headphones,
   Info,
   Loader2,
+  PartyPopper,
   Printer,
   RefreshCw,
   Share2,
   Users,
   Utensils,
+  Zap,
 } from 'lucide-react';
 import { notifySavedChanged } from '@/components/SiteChrome';
 import { CookingMode } from '@/components/CookingMode';
+import { VoiceQuickMode } from '@/components/VoiceQuickMode';
+import { playSuccessChime } from '@/lib/celebration';
 import { saveRecipe } from '@/lib/client-storage';
 import { recipeAsText, shareRecipe } from '@/lib/share-card';
 import type { GenerateResponse, Recipe, RecipeRequest } from '@/types/recipe';
@@ -44,6 +49,8 @@ export function RecipeView({
   const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set());
   const [checkedSteps, setCheckedSteps] = useState<Set<number>>(new Set());
   const [cookingOpen, setCookingOpen] = useState(false);
+  const [voiceMode, setVoiceMode] = useState<'sound' | 'quick' | null>(null);
+  const [done, setDone] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -58,6 +65,12 @@ export function RecipeView({
     if (next.has(index)) next.delete(index);
     else next.add(index);
     setter(next);
+  };
+
+  const handleDone = () => {
+    playSuccessChime();
+    setDone(true);
+    flash('🎉 Wah! Thank you for using Rasbora Da Dhaba ❤️');
   };
 
   const handleSave = () => {
@@ -147,6 +160,9 @@ export function RecipeView({
             />
           </div>
         </div>
+        <div className="absolute bottom-3 right-4 z-10 rounded-full border border-cream/20 bg-cream/10 px-3 py-1 text-[10px] font-bold tracking-[0.18em] text-cream/75">
+          Made by Radhika ✦
+        </div>
         <div className="truck-art-border absolute bottom-0 left-0 right-0 opacity-70" />
       </div>
 
@@ -165,6 +181,31 @@ export function RecipeView({
           className="inline-flex items-center gap-2 rounded-xl bg-dhaba-green px-4 py-2.5 text-sm font-bold text-white shadow-md hover:bg-dhaba-green-light"
         >
           <ChefHat className="h-4 w-4" /> Cooking Mode
+        </button>
+        <button
+          type="button"
+          onClick={() => setVoiceMode('sound')}
+          className="inline-flex items-center gap-2 rounded-xl bg-saffron px-4 py-2.5 text-sm font-bold text-charcoal shadow-md hover:bg-saffron-glow"
+        >
+          <Headphones className="h-4 w-4" /> Sound Mode
+        </button>
+        <button
+          type="button"
+          onClick={() => setVoiceMode('quick')}
+          className="inline-flex items-center gap-2 rounded-xl border border-saffron/50 bg-saffron/15 px-4 py-2.5 text-sm font-bold text-charcoal hover:bg-saffron/25 dark:text-cream"
+        >
+          <Zap className="h-4 w-4" /> Quick Mode
+        </button>
+        <button
+          type="button"
+          onClick={handleDone}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-md transition-colors ${
+            done
+              ? 'bg-dhaba-green/20 text-dhaba-green dark:text-saffron-glow'
+              : 'bg-dhaba-green text-white hover:bg-dhaba-green-light'
+          }`}
+        >
+          <PartyPopper className="h-4 w-4" /> {done ? 'Bana diya! 🎉' : 'Maine bana diya!'}
         </button>
         <button
           type="button"
@@ -219,6 +260,29 @@ export function RecipeView({
           </Link>
         )}
       </div>
+
+      {done && (
+        <div className="no-print animate-rise rounded-3xl border border-dhaba-green/40 bg-gradient-to-r from-dhaba-green/15 via-saffron/15 to-dhaba-green/15 px-6 py-5 text-charcoal dark:text-cream">
+          <p className="font-display text-2xl font-extrabold">🎉 Wah, kamaal ki recipe ban gayi!</p>
+          <p className="mt-2 text-sm leading-relaxed">
+            Thank you for using Rasbora Da Dhaba ❤️ Umeed hai aapko ye recipe achi lagi hoogi — garam-garam khaayein!
+          </p>
+          <p className="mt-2 text-xs font-bold tracking-[0.18em] text-charcoal/60 dark:text-cream/60">
+            MADE BY RADHIKA ✦
+          </p>
+        </div>
+      )}
+
+      {voiceMode && (
+        <VoiceQuickMode
+          key={voiceMode}
+          recipe={recipe}
+          language={request.language}
+          initialMode={voiceMode}
+          onDone={handleDone}
+          onClose={() => setVoiceMode(null)}
+        />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
         {/* Order parchi ingredients */}

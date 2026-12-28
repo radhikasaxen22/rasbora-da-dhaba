@@ -323,8 +323,8 @@ export default function HomePage() {
           </div>
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-cream/10 pt-6 text-xs text-cream/45">
-            <span>© {new Date().getFullYear()} Rasbora Da Dhaba · Built with Next.js + free AI</span>
-            <span>AI recipes are suggestions, not medical advice. Always verify allergens &amp; food safety.</span>
+            <span>© {new Date().getFullYear()} Rasbora Da Dhaba · Made by Radhika ✦ · Built with Next.js + free AI</span>
+            <span>Umeed hai aapko har recipe achi lagi hoogi ❤️ · AI recipes are suggestions, not medical advice.</span>
           </div>
         </div>
       </footer>

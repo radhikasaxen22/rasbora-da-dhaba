@@ -412,10 +412,14 @@ function restrictionBlocks(info: IngredientInfo, restrictions: string): boolean 
 export function generateLocalRecipe(req: RecipeRequest): Recipe {
   const lang = req.language;
   const userText = req.ingredients.join(' ').toLowerCase();
+  const unavailableText = (req.unavailableIngredients ?? []).join(' ').toLowerCase();
   const restricted = req.restrictions.toLowerCase();
 
   const available: IngredientInfo[] = CATALOG.filter(
-    (item) => matches(userText, item.aliases) && !restrictionBlocks(item, req.restrictions),
+    (item) =>
+      matches(userText, item.aliases) &&
+      !matches(unavailableText, item.aliases) &&
+      !restrictionBlocks(item, req.restrictions),
   );
   const availableKeys = new Set(available.map((i) => i.key));
 
@@ -433,10 +437,14 @@ export function generateLocalRecipe(req: RecipeRequest): Recipe {
       const info = CATALOG.find((c) => c.key === k);
       return info ? restrictionBlocks(info, req.restrictions) : false;
     });
+    const outOfStock = t.requires.some((k) => {
+      const info = CATALOG.find((c) => c.key === k);
+      return info ? matches(unavailableText, info.aliases) : false;
+    });
     return {
       t,
       score: (hasRequired ? 100 : 0) + overlap * 6 + (t.hostelFriendly && req.hostelMode ? 8 : 0),
-      allowed: hasRequired && dietOk && veganOk && hostelOk && timeOk && !banned,
+      allowed: hasRequired && dietOk && veganOk && hostelOk && timeOk && !banned && !outOfStock,
     };
   })
     .filter((s) => s.allowed)
@@ -473,6 +481,12 @@ export function generateLocalRecipe(req: RecipeRequest): Recipe {
       const info = CATALOG.find((c) => c.key === k);
       return info ? info.name[lang] : k;
     });
+
+  for (const name of req.unavailableIngredients ?? []) {
+    if (!missingOptionalIngredients.some((m) => m.toLocaleLowerCase().includes(name.toLocaleLowerCase()))) {
+      missingOptionalIngredients.push(`Nahi hai: ${name}`);
+    }
+  }
 
   const friendlyAllergyNote: Localized = {
     english: 'Always double-check every ingredient label for your allergy. AI and offline recipes can make mistakes.',

@@ -117,10 +117,10 @@ export async function createRecipeCardBlob(recipe: Recipe): Promise<Blob | null>
   ctx.stroke();
   ctx.fillStyle = '#FBF3E4';
   ctx.font = 'bold 30px Georgia, serif';
-  ctx.fillText('Ghar ke ingredients, dhaba wala swaad.', 88, H - 110);
-  ctx.fillStyle = 'rgba(251,243,228,0.55)';
+  ctx.fillText('Umeed hai aapko ye recipe achi lagi hoogi ❤️', 88, H - 110);
+  ctx.fillStyle = 'rgba(251,243,228,0.75)';
   ctx.font = '22px Arial, sans-serif';
-  ctx.fillText('Made with Chef AI · Free & no login', 88, H - 74);
+  ctx.fillText('Ghar ke ingredients, dhaba wala swaad. · Made by Radhika ✦', 88, H - 74);
 
   return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
@@ -140,6 +140,9 @@ export function recipeAsText(recipe: Recipe): string {
     '*Steps:*',
     ...recipe.instructions.map((s, i) => `${i + 1}. ${s}`),
     ...(recipe.tips.length ? ['', '*Tips:*', ...recipe.tips.map((t) => `• ${t}`)] : []),
+    '',
+    'Umeed hai aapko ye recipe achi lagi hoogi ❤️',
+    'Made by Radhika ✦ · Rasbora Da Dhaba',
   ];
   return lines.join('\n');
 }

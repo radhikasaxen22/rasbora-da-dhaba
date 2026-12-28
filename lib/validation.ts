@@ -15,6 +15,7 @@ export const LANGUAGES: Language[] = ['english', 'hindi', 'hinglish'];
 
 export const LIMITS = {
   MAX_INGREDIENTS: 15,
+  MAX_UNAVAILABLE: 15,
   MIN_INGREDIENT_LENGTH: 2,
   MAX_INGREDIENT_LENGTH: 40,
   MAX_RESTRICTIONS_LENGTH: 150,
@@ -86,6 +87,31 @@ export function validateRecipeRequest(body: unknown): ValidationResult {
     };
   }
 
+  const unavailableSeen = new Set<string>();
+  const unavailableIngredients: string[] = [];
+  if (Array.isArray(input.unavailableIngredients)) {
+    for (const item of input.unavailableIngredients.slice(0, LIMITS.MAX_UNAVAILABLE)) {
+      if (typeof item !== 'string') continue;
+      const cleaned = sanitizeIngredient(item);
+      if (cleaned.length < LIMITS.MIN_INGREDIENT_LENGTH) continue;
+      const key = cleaned.toLocaleLowerCase();
+      if (unavailableSeen.has(key)) continue;
+      unavailableSeen.add(key);
+      unavailableIngredients.push(cleaned);
+    }
+  }
+
+  const availableIngredients = ingredients.filter(
+    (item) => !unavailableSeen.has(item.toLocaleLowerCase()),
+  );
+  if (availableIngredients.length === 0) {
+    return {
+      ok: false,
+      error: 'Sabhi ingredients unavailable mark hue hain — kam se kam ek item available batayein.',
+      code: 'NO_AVAILABLE_INGREDIENTS',
+    };
+  }
+
   const taste: Taste = isOneOf(input.taste, TASTES) ? input.taste : 'surprise';
   const diet: Diet = isOneOf(input.diet, DIETS) ? input.diet : 'any';
   const language: Language = isOneOf(input.language, LANGUAGES) ? input.language : 'hinglish';
@@ -104,7 +130,8 @@ export function validateRecipeRequest(body: unknown): ValidationResult {
   return {
     ok: true,
     data: {
-      ingredients,
+      ingredients: availableIngredients,
+      unavailableIngredients,
       taste,
       maxCookTimeMinutes,
       diet,
@@ -120,6 +147,7 @@ export function validateRecipeRequest(body: unknown): ValidationResult {
 export function requestCacheKey(req: RecipeRequest): string {
   return JSON.stringify({
     i: [...req.ingredients].map((s) => s.toLocaleLowerCase()).sort(),
+    u: [...(req.unavailableIngredients ?? [])].map((s) => s.toLocaleLowerCase()).sort(),
     t: req.taste,
     m: req.maxCookTimeMinutes,
     d: req.diet,
