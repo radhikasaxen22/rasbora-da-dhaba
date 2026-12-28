@@ -25,12 +25,17 @@ const devanagari = Noto_Sans_Devanagari({
   display: 'swap',
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  metadataBase: new URL(siteUrl),
   title: 'Rasbora Da Dhaba — Bhook lagi hai? Chef AI se poochho.',
   description:
     'Free AI-powered Indian recipe generator. Tell us what is in your kitchen and what you are craving — Chef AI creates a quick, delicious, beginner-friendly recipe.',
   keywords: ['AI recipes', 'Indian recipes', 'home cooking', 'recipe generator', 'Hinglish recipes', 'hostel cooking'],
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'Rasbora Da Dhaba',
     description: 'Ghar ke ingredients, dhaba wala swaad. Free AI recipe generator.',
