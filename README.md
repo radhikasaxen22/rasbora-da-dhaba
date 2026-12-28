@@ -44,9 +44,10 @@ By default `AI_PROVIDER=auto` uses the free anonymous **Pollinations** text endp
 | `REQUEST_COOLDOWN_SECONDS` | No | `4` | Minimum seconds between requests per visitor |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | No | — | Persistent quota + cache via Supabase |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | No | — | Persistent quota + cache via Upstash |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN` | No | — | Same, auto-injected by Vercel Marketplace Upstash KV |
 | `NEXT_PUBLIC_APP_URL` | No | `http://localhost:3000` | Metadata base URL for social tags |
 
-Provider selection order: **Supabase → Upstash → in-memory**. In-memory resets on serverless cold starts; configure Supabase or Upstash for production rate limits.
+Provider selection order: **Supabase → Upstash/KV → in-memory**. In-memory resets on serverless cold starts; connect a Supabase project or a Vercel Marketplace Upstash KV resource for production rate limits.
 
 ### Supabase setup
 
