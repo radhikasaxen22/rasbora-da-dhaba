@@ -90,8 +90,9 @@ export interface AiAttempt {
 
 export async function generateWithAi(req: RecipeRequest): Promise<AiAttempt> {
   const provider = activeProvider();
-  // Free-tier models occasionally emit malformed JSON; one low-temperature retry is cheap insurance.
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const maxAttempts = provider === 'gemini' ? 3 : 2;
+  // Free-tier models occasionally emit malformed JSON or hit 503 spikes; retry with short backoff.
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
       const raw =
         provider === 'gemini'
@@ -99,8 +100,9 @@ export async function generateWithAi(req: RecipeRequest): Promise<AiAttempt> {
           : await callPollinations(req, attempt === 0 ? 0.45 : 0.2);
       return { raw, provider };
     } catch (error) {
-      if (attempt === 1) throw error;
-      console.warn(`[rdd] ${provider} attempt 1 failed, retrying:`, error instanceof Error ? error.message : error);
+      if (attempt === maxAttempts - 1) throw error;
+      console.warn(`[rdd] ${provider} attempt ${attempt + 1} failed, retrying:`, error instanceof Error ? error.message : error);
+      await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 500 : 1400));
     }
   }
   throw new Error('Unreachable');
