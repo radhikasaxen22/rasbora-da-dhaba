@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -50,7 +50,9 @@ export function RecipeView({
   const [checkedSteps, setCheckedSteps] = useState<Set<number>>(new Set());
   const [cookingOpen, setCookingOpen] = useState(false);
   const [voiceMode, setVoiceMode] = useState<'sound' | 'quick' | null>(null);
-  const [done, setDone] = useState(false);
+  const [askDismissed, setAskDismissed] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [celebrateOpen, setCelebrateOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -67,10 +69,19 @@ export function RecipeView({
     setter(next);
   };
 
-  const handleDone = () => {
+  useEffect(() => {
+    setAskDismissed(false);
+    setConfirmOpen(false);
+    setCelebrateOpen(false);
+  }, [recipe]);
+
+  const requestDone = () => setConfirmOpen(true);
+
+  const confirmDone = () => {
+    setConfirmOpen(false);
+    setCelebrateOpen(true);
+    setAskDismissed(true);
     playSuccessChime();
-    setDone(true);
-    flash('🎉 Wah! Thank you for using Rasbora Da Dhaba ❤️');
   };
 
   const handleSave = () => {
@@ -198,14 +209,14 @@ export function RecipeView({
         </button>
         <button
           type="button"
-          onClick={handleDone}
+          onClick={requestDone}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold shadow-md transition-colors ${
-            done
+            celebrateOpen
               ? 'bg-dhaba-green/20 text-dhaba-green dark:text-saffron-glow'
               : 'bg-dhaba-green text-white hover:bg-dhaba-green-light'
           }`}
         >
-          <PartyPopper className="h-4 w-4" /> {done ? 'Bana diya! 🎉' : 'Maine bana diya!'}
+          <PartyPopper className="h-4 w-4" /> {celebrateOpen ? 'Bana diya! 🎉' : 'Maine bana diya!'}
         </button>
         <button
           type="button"
@@ -261,15 +272,25 @@ export function RecipeView({
         )}
       </div>
 
-      {done && (
-        <div className="no-print animate-rise rounded-3xl border border-dhaba-green/40 bg-gradient-to-r from-dhaba-green/15 via-saffron/15 to-dhaba-green/15 px-6 py-5 text-charcoal dark:text-cream">
-          <p className="font-display text-2xl font-extrabold">🎉 Wah, kamaal ki recipe ban gayi!</p>
-          <p className="mt-2 text-sm leading-relaxed">
-            Thank you for using Rasbora Da Dhaba ❤️ Umeed hai aapko ye recipe achi lagi hoogi — garam-garam khaayein!
-          </p>
-          <p className="mt-2 text-xs font-bold tracking-[0.18em] text-charcoal/60 dark:text-cream/60">
-            MADE BY RADHIKA ✦
-          </p>
+      {!askDismissed && !confirmOpen && !celebrateOpen && (
+        <div className="no-print animate-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-saffron/40 bg-saffron/10 px-5 py-3.5 text-charcoal dark:text-cream">
+          <p className="text-sm font-bold">🍲 Recipe tayyar hai! Kya aapne ye banaya?</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={requestDone}
+              className="rounded-xl bg-dhaba-green px-3.5 py-2 text-xs font-extrabold text-white hover:bg-dhaba-green-light"
+            >
+              Haan, bana diya! 🎉
+            </button>
+            <button
+              type="button"
+              onClick={() => setAskDismissed(true)}
+              className="rounded-xl border border-charcoal/15 px-3.5 py-2 text-xs font-bold hover:border-saffron dark:border-cream/15"
+            >
+              Abhi nahi
+            </button>
+          </div>
         </div>
       )}
 
@@ -279,9 +300,67 @@ export function RecipeView({
           recipe={recipe}
           language={request.language}
           initialMode={voiceMode}
-          onDone={handleDone}
+          onDone={requestDone}
           onClose={() => setVoiceMode(null)}
         />
+      )}
+
+      {confirmOpen && (
+        <div
+          className="no-print fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Did you make the recipe?"
+        >
+          <div className="animate-rise w-full max-w-sm rounded-3xl border border-saffron/50 bg-cream p-6 text-center text-charcoal shadow-2xl dark:bg-charcoal-soft dark:text-cream">
+            <div className="text-4xl">🍲</div>
+            <h3 className="mt-3 font-display text-2xl font-extrabold">Did you make it?</h3>
+            <p className="mt-2 text-sm text-charcoal/70 dark:text-cream/70">
+              Kya aapne <strong>{recipe.recipeName}</strong> bana diya?
+            </p>
+            <div className="mt-6 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={confirmDone}
+                className="rounded-xl bg-dhaba-green px-4 py-3 text-sm font-extrabold text-white hover:bg-dhaba-green-light"
+              >
+                Haan, bana diya! 🎉
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(false)}
+                className="rounded-xl border border-charcoal/15 px-4 py-2.5 text-sm font-bold hover:border-saffron dark:border-cream/15"
+              >
+                Abhi nahi, baad mein
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {celebrateOpen && (
+        <div
+          className="no-print fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Thank you for using Rasbora Da Dhaba"
+        >
+          <div className="animate-rise w-full max-w-md rounded-3xl border-2 border-saffron bg-gradient-to-b from-[#2a1b12] to-[#140e0a] p-8 text-center text-cream shadow-2xl">
+            <div className="text-5xl">🎉🎊</div>
+            <p className="mt-3 text-xs font-bold uppercase tracking-[0.28em] text-saffron-glow">POP POP!</p>
+            <h3 className="mt-2 font-display text-3xl font-extrabold">Wah, kamaal ban gaya!</h3>
+            <p className="mt-4 text-base leading-relaxed">Thank you for using me ❤️</p>
+            <p className="mt-1 text-base leading-relaxed">Umeed hai aapko recipe pasand aayi hogi!</p>
+            <p className="mt-5 text-xs font-bold tracking-[0.2em] text-cream/60">MADE BY RADHIKA ✦</p>
+            <button
+              type="button"
+              onClick={() => setCelebrateOpen(false)}
+              className="mt-6 w-full rounded-xl bg-saffron px-4 py-3 text-sm font-extrabold text-charcoal hover:bg-saffron-glow"
+            >
+              Maza aa gaya! 😋
+            </button>
+          </div>
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">

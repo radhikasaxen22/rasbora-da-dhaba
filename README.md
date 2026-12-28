@@ -16,7 +16,7 @@ A mobile-first, AI-powered Indian home-kitchen recipe app. Tell it what is alrea
 - **Cooking Mode** full-screen step-by-step with built-in timers and Wake Lock.
 - **Sound Mode** hands-free voice reader (`speechSynthesis`) that reads steps aloud with play/pause, prev/next, repeat, speed, and ingredients reading.
 - **Quick Mode** condensed large-text step view for fast cooking.
-- **Done Cooking celebration** pleasant Web Audio chime + thank-you sign-off (`Made by Radhika ✦`).
+- **"Did you make it?" check-in** when the recipe is ready; confirming plays a pop-pop Web Audio chime and shows a thank-you popup (`Thank you for using me ❤️ Umeed hai aapko recipe pasand aayi hogi!` · `Made by Radhika ✦`).
 - **Share Card** 1080x1350 PNG recipe card with `Made by Radhika ✦` watermark via Web Share API or download.
 - **Local saved recipes**, standalone `/recipe` page, print stylesheet, dark mode, and reduced-motion support.
 - **Persistent rate limiting + cache** on Vercel via Supabase or Upstash Redis REST, with in-memory fallback for local dev.
