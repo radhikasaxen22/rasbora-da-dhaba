@@ -59,15 +59,41 @@ function repairJson(text: string): string {
 }
 
 export function extractJsonObject(raw: string): unknown {
-  const withoutFences = raw
-    .replace(/```(?:json)?/gi, '')
-    .replace(/^[\s\S]*?\{/, '{')
-    .replace(/\}[\s\S]*$/, '}');
-  try {
-    return JSON.parse(withoutFences);
-  } catch {
-    return JSON.parse(repairJson(withoutFences));
+  const withoutFences = raw.replace(/```(?:json)?/gi, '').trim();
+  const start = withoutFences.indexOf('{');
+  if (start === -1) throw new Error('AI response did not contain a JSON object.');
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < withoutFences.length; i++) {
+    const ch = withoutFences[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\' && inString) {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        const candidate = withoutFences.slice(start, i + 1);
+        try {
+          return JSON.parse(candidate);
+        } catch {
+          return JSON.parse(repairJson(candidate));
+        }
+      }
+    }
   }
+  return JSON.parse(repairJson(withoutFences.slice(start)));
 }
 
 function str(value: unknown, max = 400): string {
