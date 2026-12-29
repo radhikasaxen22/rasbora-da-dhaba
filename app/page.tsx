@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -19,7 +19,14 @@ import {
 import { GeneratorForm } from '@/components/GeneratorForm';
 import { RecipeView } from '@/components/RecipeView';
 import { Reveal } from '@/components/Reveal';
-import { timeBasedGreeting, CRAVING_CATEGORIES, TRENDING_RECIPES, type RecipePreset } from '@/lib/site-data';
+import {
+  dailyDateLabel,
+  rotateForDay,
+  timeBasedGreeting,
+  CRAVING_CATEGORIES,
+  TRENDING_RECIPES,
+  type RecipePreset,
+} from '@/lib/site-data';
 import type { GenerateResponse, Recipe, RecipeRequest } from '@/types/recipe';
 
 export default function HomePage() {
@@ -28,6 +35,16 @@ export default function HomePage() {
   const [meta, setMeta] = useState<GenerateResponse | null>(null);
   const [regenerating, setRegenerating] = useState(false);
   const [greeting, setGreeting] = useState(() => timeBasedGreeting(12));
+  const [today, setToday] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setToday(new Date());
+    const timer = window.setInterval(() => setToday(new Date()), 60 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const dailyCravings = useMemo(() => rotateForDay(CRAVING_CATEGORIES, today ?? undefined, 1), [today]);
+  const dailyClassics = useMemo(() => rotateForDay(TRENDING_RECIPES, today ?? undefined, 0), [today]);
 
   // Set the real local-time greeting after hydration to avoid SSR/client mismatch.
   useState(() => {
@@ -187,7 +204,7 @@ export default function HomePage() {
           </Reveal>
 
           <div className="rail -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-            {CRAVING_CATEGORIES.map((cat) => (
+            {dailyCravings.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -220,24 +237,28 @@ export default function HomePage() {
                 </p>
                 <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">Dhaba ke classic</h2>
               </div>
-              <span className="rounded-full border border-charcoal/15 px-4 py-2 text-xs font-semibold dark:border-cream/15">
-                Tap karein — recipe turant khulegi ✨
+              <span className="rounded-full border border-saffron/50 bg-saffron/10 px-4 py-2 text-xs font-bold text-saffron-deep dark:border-saffron/40 dark:text-saffron">
+                ⭐ Aaj ka Special{today ? ` · ${dailyDateLabel(today)}` : ''} · har roz naya ✨
               </span>
             </div>
           </Reveal>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {TRENDING_RECIPES.map((item) => (
+            {dailyClassics.map((item, idx) => (
               <button
                 key={item.title}
                 type="button"
                 onClick={() => pickCraving(item.preset)}
-                className="group overflow-hidden rounded-3xl border border-charcoal/10 bg-white text-left shadow-dhaba-card transition-transform hover:-translate-y-1 dark:border-cream/10 dark:bg-charcoal-soft"
+                className={`group overflow-hidden rounded-3xl border bg-white text-left shadow-dhaba-card transition-transform hover:-translate-y-1 dark:bg-charcoal-soft ${
+                  idx === 0
+                    ? 'border-saffron/60 ring-2 ring-saffron/25 dark:border-saffron/50'
+                    : 'border-charcoal/10 dark:border-cream/10'
+                }`}
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img src={item.image} alt={item.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   <span className="absolute left-3 top-3 rounded-full bg-charcoal/85 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-saffron-glow backdrop-blur">
-                    {item.tag}
+                    {idx === 0 ? '⭐ Aaj ka Special' : item.tag}
                   </span>
                 </div>
                 <div className="p-5">

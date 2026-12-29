@@ -247,6 +247,20 @@ export const TRENDING_RECIPES: ({
   },
 ];
 
+export function dayNumber(date = new Date()): number {
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+}
+
+export function rotateForDay<T>(items: readonly T[], date = new Date(), salt = 0): T[] {
+  if (items.length === 0) return [];
+  const start = (((dayNumber(date) + salt) % items.length) + items.length) % items.length;
+  return [...items.slice(start), ...items.slice(0, start)];
+}
+
+export function dailyDateLabel(date = new Date()): string {
+  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
 export function timeBasedGreeting(hour = new Date().getHours()): { line: string; sub: string } {
   if (hour >= 5 && hour < 11) {
     return { line: 'Subah ka nashta?', sub: 'Chai garam hai, kuch jaldi bana lein!' };
