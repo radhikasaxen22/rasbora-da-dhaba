@@ -414,6 +414,7 @@ export function generateLocalRecipe(req: RecipeRequest): Recipe {
   const userText = req.ingredients.join(' ').toLowerCase();
   const unavailableText = (req.unavailableIngredients ?? []).join(' ').toLowerCase();
   const restricted = req.restrictions.toLowerCase();
+  const dishIdea = (req.dishIdea ?? '').toLowerCase();
 
   const available: IngredientInfo[] = CATALOG.filter(
     (item) =>
@@ -441,9 +442,20 @@ export function generateLocalRecipe(req: RecipeRequest): Recipe {
       const info = CATALOG.find((c) => c.key === k);
       return info ? matches(unavailableText, info.aliases) : false;
     });
+    const dishBoost =
+      dishIdea &&
+      Object.values(t.title).some((title) =>
+        title
+          .toLowerCase()
+          .split(/[^a-z\u0900-\u097f]+/)
+          .filter((word) => word.length > 3)
+          .some((word) => dishIdea.includes(word)),
+      )
+        ? 45
+        : 0;
     return {
       t,
-      score: (hasRequired ? 100 : 0) + overlap * 6 + (t.hostelFriendly && req.hostelMode ? 8 : 0),
+      score: (hasRequired ? 100 : 0) + overlap * 6 + dishBoost + (t.hostelFriendly && req.hostelMode ? 8 : 0),
       allowed: hasRequired && dietOk && veganOk && hostelOk && timeOk && !banned && !outOfStock,
     };
   })

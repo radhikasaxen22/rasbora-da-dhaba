@@ -1,4 +1,19 @@
-import type { Taste } from '@/types/recipe';
+import type { RecipeRequest, Taste } from '@/types/recipe';
+
+export type RecipePreset = Omit<RecipeRequest, 'regenerate'>;
+
+function preset(overrides: Partial<RecipePreset>): RecipePreset {
+  return {
+    ingredients: [],
+    taste: 'surprise',
+    maxCookTimeMinutes: 20,
+    diet: 'vegetarian',
+    language: 'hinglish',
+    restrictions: '',
+    hostelMode: false,
+    ...overrides,
+  };
+}
 
 export interface TasteOption {
   id: Taste;
@@ -64,56 +79,172 @@ export const LOADING_MESSAGES = [
   'Masala dabba khul raha hai, kadhai garam ho rahi hai...',
 ];
 
-export const CRAVING_CATEGORIES = [
+export const CRAVING_CATEGORIES: ({
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  taste: Taste;
+  badge: string;
+} & { preset: RecipePreset })[] = [
   {
     id: 'spicy',
     title: 'Teekha & Spicy',
     subtitle: 'Mirch ka asli josh',
     image: '/images/butter-paneer.jpg',
-    taste: 'spicy' as Taste,
+    taste: 'spicy',
     badge: '🔥 Fire up',
+    preset: preset({
+      ingredients: ['paneer', 'pyaaz', 'tamatar', 'hari mirch', 'lal mirch', 'namak', 'tel'],
+      taste: 'spicy',
+      maxCookTimeMinutes: 20,
+      dishIdea: 'Teekha dhaba-style paneer curry',
+    }),
   },
   {
     id: 'sweet',
     title: 'Meetha & Sweet',
     subtitle: 'Shaam ka meetha break',
     image: '/images/dessert.jpg',
-    taste: 'sweet' as Taste,
+    taste: 'sweet',
     badge: '🍫 Sweet tooth',
+    preset: preset({
+      ingredients: ['bread', 'milk', 'cheeni', 'butter', 'cocoa'],
+      taste: 'sweet',
+      maxCookTimeMinutes: 15,
+      dishIdea: 'Quick meetha bread pudding / chocolate snack',
+    }),
   },
   {
     id: 'crispy',
     title: 'Kurkura & Crispy',
     subtitle: 'Chai ke saath perfect',
     image: '/images/aloo-tikki.jpg',
-    taste: 'crispy' as Taste,
+    taste: 'crispy',
     badge: '🥔 Crunch time',
+    preset: preset({
+      ingredients: ['aloo', 'pyaaz', 'bread', 'lal mirch', 'namak', 'tel'],
+      taste: 'crispy',
+      maxCookTimeMinutes: 20,
+      dishIdea: 'Crispy masala aloo tikki',
+    }),
   },
   {
     id: 'creamy',
     title: 'Malai & Creamy',
     subtitle: 'Dil ko lagne wali',
     image: '/images/curry-rice.jpg',
-    taste: 'creamy' as Taste,
+    taste: 'creamy',
     badge: '🥛 Rich & soft',
+    preset: preset({
+      ingredients: ['paneer', 'tamatar', 'butter', 'dahi', 'garam masala', 'namak'],
+      taste: 'creamy',
+      maxCookTimeMinutes: 25,
+      dishIdea: 'Creamy butter paneer gravy',
+    }),
   },
   {
     id: 'chatpata',
     title: 'Chatpata Street',
     subtitle: 'Nimbu-mirch wala kick',
     image: '/images/chaat.jpg',
-    taste: 'chatpata' as Taste,
+    taste: 'chatpata',
     badge: '✨ Street style',
+    preset: preset({
+      ingredients: ['pyaaz', 'tamatar', 'kheera', 'nimbu', 'lal mirch', 'namak'],
+      taste: 'chatpata',
+      maxCookTimeMinutes: 10,
+      dishIdea: 'Chatpata street-style chaat',
+    }),
   },
 ];
 
-export const TRENDING_RECIPES = [
-  { title: 'Butter Paneer & Naan', time: '25 min', difficulty: 'Easy', image: '/images/butter-paneer.jpg', tag: 'Dhaba Classic' },
-  { title: 'Dum Biryani', time: '35 min', difficulty: 'Medium', image: '/images/biryani.jpg', tag: 'Sunday Special' },
-  { title: 'Masala Aloo Tikki', time: '15 min', difficulty: 'Easy', image: '/images/aloo-tikki.jpg', tag: 'Tea Time' },
-  { title: 'Masala Maggi', time: '10 min', difficulty: 'Easy', image: '/images/masala-maggi.jpg', tag: 'Hostel Hero' },
-  { title: 'Chaat Platter', time: '8 min', difficulty: 'Easy', image: '/images/chaat.jpg', tag: 'No-Cook' },
-  { title: 'Masala Dosa', time: '20 min', difficulty: 'Medium', image: '/images/dosa.jpg', tag: 'South Indian' },
+export const TRENDING_RECIPES: ({
+  title: string;
+  time: string;
+  difficulty: string;
+  image: string;
+  tag: string;
+} & { preset: RecipePreset })[] = [
+  {
+    title: 'Butter Paneer & Naan',
+    time: '25 min',
+    difficulty: 'Easy',
+    image: '/images/butter-paneer.jpg',
+    tag: 'Dhaba Classic',
+    preset: preset({
+      ingredients: ['paneer', 'tamatar', 'pyaaz', 'butter', 'garam masala', 'namak'],
+      taste: 'creamy',
+      maxCookTimeMinutes: 25,
+      dishIdea: 'Butter Paneer with soft naan-style roti on the side',
+    }),
+  },
+  {
+    title: 'Dum Biryani',
+    time: '35 min',
+    difficulty: 'Medium',
+    image: '/images/biryani.jpg',
+    tag: 'Sunday Special',
+    preset: preset({
+      ingredients: ['chawal', 'aloo', 'matar', 'pyaaz', 'dahi', 'garam masala', 'namak', 'tel'],
+      taste: 'spicy',
+      maxCookTimeMinutes: 35,
+      dishIdea: 'Dum-style vegetable biryani',
+    }),
+  },
+  {
+    title: 'Masala Aloo Tikki',
+    time: '15 min',
+    difficulty: 'Easy',
+    image: '/images/aloo-tikki.jpg',
+    tag: 'Tea Time',
+    preset: preset({
+      ingredients: ['aloo', 'pyaaz', 'bread', 'lal mirch', 'namak', 'tel'],
+      taste: 'crispy',
+      maxCookTimeMinutes: 20,
+      dishIdea: 'Crispy Masala Aloo Tikki',
+    }),
+  },
+  {
+    title: 'Masala Maggi',
+    time: '10 min',
+    difficulty: 'Easy',
+    image: '/images/masala-maggi.jpg',
+    tag: 'Hostel Hero',
+    preset: preset({
+      ingredients: ['maggi', 'pyaaz', 'tamatar', 'hari mirch', 'namak'],
+      taste: 'spicy',
+      maxCookTimeMinutes: 10,
+      hostelMode: true,
+      dishIdea: 'Masala Maggi',
+    }),
+  },
+  {
+    title: 'Chaat Platter',
+    time: '8 min',
+    difficulty: 'Easy',
+    image: '/images/chaat.jpg',
+    tag: 'No-Cook',
+    preset: preset({
+      ingredients: ['pyaaz', 'tamatar', 'kheera', 'nimbu', 'lal mirch', 'namak'],
+      taste: 'chatpata',
+      maxCookTimeMinutes: 10,
+      dishIdea: 'Chatpata Chaat Platter',
+    }),
+  },
+  {
+    title: 'Masala Dosa',
+    time: '20 min',
+    difficulty: 'Medium',
+    image: '/images/dosa.jpg',
+    tag: 'South Indian',
+    preset: preset({
+      ingredients: ['chawal', 'dal', 'aloo', 'pyaaz', 'haldi', 'namak', 'tel'],
+      taste: 'savory',
+      maxCookTimeMinutes: 25,
+      dishIdea: 'Masala Dosa with spiced aloo filling',
+    }),
+  },
 ];
 
 export function timeBasedGreeting(hour = new Date().getHours()): { line: string; sub: string } {

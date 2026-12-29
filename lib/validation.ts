@@ -19,6 +19,7 @@ export const LIMITS = {
   MIN_INGREDIENT_LENGTH: 2,
   MAX_INGREDIENT_LENGTH: 40,
   MAX_RESTRICTIONS_LENGTH: 150,
+  MAX_DISH_IDEA_LENGTH: 80,
   MIN_TIME: 5,
   MAX_TIME: 120,
   MAX_BODY_BYTES: 8_192,
@@ -126,12 +127,15 @@ export function validateRecipeRequest(body: unknown): ValidationResult {
     typeof input.restrictions === 'string'
       ? cleanText(input.restrictions, LIMITS.MAX_RESTRICTIONS_LENGTH)
       : '';
+  const dishIdea =
+    typeof input.dishIdea === 'string' ? cleanText(input.dishIdea, LIMITS.MAX_DISH_IDEA_LENGTH) : '';
 
   return {
     ok: true,
     data: {
       ingredients: availableIngredients,
       unavailableIngredients,
+      ...(dishIdea ? { dishIdea } : {}),
       taste,
       maxCookTimeMinutes,
       diet,
@@ -152,6 +156,7 @@ export function requestCacheKey(req: RecipeRequest): string {
     m: req.maxCookTimeMinutes,
     d: req.diet,
     l: req.language,
+    p: (req.dishIdea ?? '').toLocaleLowerCase(),
     r: req.restrictions.toLocaleLowerCase(),
     h: req.hostelMode,
   });

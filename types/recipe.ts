@@ -23,6 +23,7 @@ export interface RecipeIngredient {
 export interface RecipeRequest {
   ingredients: string[];
   unavailableIngredients?: string[];
+  dishIdea?: string;
   taste: Taste;
   maxCookTimeMinutes: number;
   diet: Diet;

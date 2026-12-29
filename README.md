@@ -9,6 +9,7 @@ A mobile-first, AI-powered Indian home-kitchen recipe app. Tell it what is alrea
 - **Masala Dabba** round spice-box taste selector (8 moods, including *Surprise Me*).
 - **Quick-Add Shelf** for common hostel staples (`aloo`, `pyaaz`, `tamatar`, `bread`, `Maggi`, `paneer`, `rice`, `egg`).
 - **Availability Check** so each person declares `Haan hai` / `Nahi hai` for items (plus custom items), persisted in localStorage; Chef AI never uses or assumes unavailable items and lists them as `Nahi hai: ...`.
+- **Tap-to-cook suggestions**: every *Dhaba ke classic* and *Aaj ka mood* card opens a real generated recipe instantly (`dishIdea` guides Chef AI while honoring your available ingredients).
 - **Kadhai theatre** animated loading with dropping ingredients, steam, and sizzle.
 - **Chef AI** with strict ingredient honesty, allergy/restriction filtering, diet and time limits, hostel-mode equipment constraints, and Hinglish/English/Hindi output.
 - **Offline Dhaba Chef** deterministic fallback so the app never breaks when the free AI is busy.

@@ -38,6 +38,9 @@ export function buildUserPrompt(req: RecipeRequest): string {
     ...(req.unavailableIngredients && req.unavailableIngredients.length > 0
       ? [`Items I explicitly DO NOT have (UNAVAILABLE — never use, never assume, never substitute with): ${req.unavailableIngredients.join(', ')}.`]
       : []),
+    ...(req.dishIdea
+      ? [`Dish inspiration (approximate dhaba-style idea — follow the AVAILABLE ingredients above FIRST, and cook in this spirit without pretending to own anything extra): ${req.dishIdea}.`]
+      : []),
     `Taste I am craving: ${req.taste === 'surprise' ? 'Surprise me with something delicious' : req.taste}.`,
     `Maximum total time (prep + cook): ${req.maxCookTimeMinutes} minutes.`,
     `Dietary preference: ${req.diet}.`,

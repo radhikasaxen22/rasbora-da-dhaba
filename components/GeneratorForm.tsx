@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
   ChefHat,
@@ -17,7 +17,7 @@ import { Kadhai } from '@/components/Kadhai';
 import { MasalaDabba } from '@/components/MasalaDabba';
 import { QuickAddShelf } from '@/components/QuickAddShelf';
 import { getPantry, getVisitorId, setCurrentRecipe, setPantry } from '@/lib/client-storage';
-import { DIET_OPTIONS, LANGUAGE_OPTIONS, LOADING_MESSAGES, TIME_OPTIONS } from '@/lib/site-data';
+import { DIET_OPTIONS, LANGUAGE_OPTIONS, LOADING_MESSAGES, TIME_OPTIONS, type RecipePreset } from '@/lib/site-data';
 import type { Diet, GenerateResponse, Language, Recipe, RecipeRequest, Taste } from '@/types/recipe';
 
 interface Props {
@@ -57,6 +57,51 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
     if (pantryLoaded) setPantry({ available: ingredients, unavailable });
   }, [ingredients, unavailable, pantryLoaded]);
 
+  const runGenerate = useCallback(async (request: RecipeRequest) => {
+    setLoading(true);
+    setError(null);
+    setIngredients(request.ingredients);
+    setUnavailable(request.unavailableIngredients ?? []);
+    setTaste(request.taste);
+    setMaxCookTimeMinutes(request.maxCookTimeMinutes);
+    setDiet(request.diet);
+    setLanguage(request.language);
+    setRestrictions(request.restrictions);
+    setHostelMode(request.hostelMode);
+    setDraft('');
+
+    try {
+      const response = await fetch('/api/generate-recipe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-rdd-visitor': getVisitorId(),
+        },
+        body: JSON.stringify(request),
+      });
+
+      const data = (await response.json()) as GenerateResponse & { error?: string; code?: string; remainingToday?: number | null };
+      if (!response.ok) {
+        if (typeof data.remainingToday === 'number') setRemainingToday(data.remainingToday);
+        throw new Error(data.error || 'Kuch gadbad ho gayi, thoda baad try karein.');
+      }
+
+      setRemainingToday(data.remainingToday);
+      setDailyLimit(data.dailyLimit);
+      setCurrentRecipe(data.recipe, request);
+      onRecipe(data.recipe, request, data);
+      if (scrollToResult) {
+        window.setTimeout(() => {
+          document.getElementById('recipe-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Network error — internet check karein aur dobara try karein.');
+    } finally {
+      setLoading(false);
+    }
+  }, [onRecipe, scrollToResult]);
+
   useEffect(() => {
     const onSelectTaste = (event: Event) => {
       const value = (event as CustomEvent<Taste>).detail;
@@ -68,6 +113,17 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
     window.addEventListener('rdd:select-taste', onSelectTaste);
     return () => window.removeEventListener('rdd:select-taste', onSelectTaste);
   }, []);
+
+  useEffect(() => {
+    const onPreset = (event: Event) => {
+      const value = (event as CustomEvent<RecipePreset>).detail;
+      if (!value || !Array.isArray(value.ingredients) || value.ingredients.length === 0) return;
+      document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      void runGenerate({ ...value, regenerate: true });
+    };
+    window.addEventListener('rdd:preset', onPreset);
+    return () => window.removeEventListener('rdd:preset', onPreset);
+  }, [runGenerate]);
 
   useEffect(() => {
     if (!loading) return;
@@ -177,41 +233,7 @@ export function GeneratorForm({ onRecipe, initialRequest, scrollToResult = true 
       regenerate,
     };
 
-    setLoading(true);
-    setError(null);
-    setIngredients(finalIngredients);
-    setDraft('');
-
-    try {
-      const response = await fetch('/api/generate-recipe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-rdd-visitor': getVisitorId(),
-        },
-        body: JSON.stringify(request),
-      });
-
-      const data = (await response.json()) as GenerateResponse & { error?: string; code?: string; remainingToday?: number | null };
-      if (!response.ok) {
-        if (typeof data.remainingToday === 'number') setRemainingToday(data.remainingToday);
-        throw new Error(data.error || 'Kuch gadbad ho gayi, thoda baad try karein.');
-      }
-
-      setRemainingToday(data.remainingToday);
-      setDailyLimit(data.dailyLimit);
-      setCurrentRecipe(data.recipe, request);
-      onRecipe(data.recipe, request, data);
-      if (scrollToResult) {
-        window.setTimeout(() => {
-          document.getElementById('recipe-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 120);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Network error — internet check karein aur dobara try karein.');
-    } finally {
-      setLoading(false);
-    }
+    await runGenerate({ ...request, ingredients: finalIngredients });
   };
 
   return (

@@ -19,8 +19,8 @@ import {
 import { GeneratorForm } from '@/components/GeneratorForm';
 import { RecipeView } from '@/components/RecipeView';
 import { Reveal } from '@/components/Reveal';
-import { timeBasedGreeting, CRAVING_CATEGORIES, TRENDING_RECIPES } from '@/lib/site-data';
-import type { GenerateResponse, Recipe, RecipeRequest, Taste } from '@/types/recipe';
+import { timeBasedGreeting, CRAVING_CATEGORIES, TRENDING_RECIPES, type RecipePreset } from '@/lib/site-data';
+import type { GenerateResponse, Recipe, RecipeRequest } from '@/types/recipe';
 
 export default function HomePage() {
   const [recipe, setRecipe] = useState<Recipe | null>(null);
@@ -67,8 +67,8 @@ export default function HomePage() {
     }
   };
 
-  const pickCraving = (taste: Taste) => {
-    window.dispatchEvent(new CustomEvent('rdd:select-taste', { detail: taste }));
+  const pickCraving = (preset: RecipePreset) => {
+    window.dispatchEvent(new CustomEvent('rdd:preset', { detail: preset }));
   };
 
   return (
@@ -181,7 +181,7 @@ export default function HomePage() {
                 <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">Aaj ka mood kaisa hai?</h2>
               </div>
               <p className="max-w-sm text-sm text-cream/60">
-                Kisi bhi card par tap karein — Masala Dabba automatically us swaad par set ho jayega.
+                Kisi bhi card par tap karein — Chef AI us swaad ki recipe turant bana dega.
               </p>
             </div>
           </Reveal>
@@ -191,7 +191,7 @@ export default function HomePage() {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => pickCraving(cat.taste)}
+                onClick={() => pickCraving(cat.preset)}
                 className="group relative h-72 w-60 shrink-0 snap-start overflow-hidden rounded-3xl text-left shadow-dhaba-card transition-transform hover:-translate-y-1 sm:h-80 sm:w-auto"
               >
                 <img src={cat.image} alt={cat.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
@@ -221,16 +221,18 @@ export default function HomePage() {
                 <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-5xl">Dhaba ke classic</h2>
               </div>
               <span className="rounded-full border border-charcoal/15 px-4 py-2 text-xs font-semibold dark:border-cream/15">
-                Inspiration only — apne ingredients se naya banao ✨
+                Tap karein — recipe turant khulegi ✨
               </span>
             </div>
           </Reveal>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {TRENDING_RECIPES.map((item) => (
-              <article
+              <button
                 key={item.title}
-                className="group overflow-hidden rounded-3xl border border-charcoal/10 bg-white shadow-dhaba-card transition-transform hover:-translate-y-1 dark:border-cream/10 dark:bg-charcoal-soft"
+                type="button"
+                onClick={() => pickCraving(item.preset)}
+                className="group overflow-hidden rounded-3xl border border-charcoal/10 bg-white text-left shadow-dhaba-card transition-transform hover:-translate-y-1 dark:border-cream/10 dark:bg-charcoal-soft"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img src={item.image} alt={item.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -244,8 +246,11 @@ export default function HomePage() {
                     <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" /> {item.time}</span>
                     <span className="inline-flex items-center gap-1"><Flame className="h-3.5 w-3.5" /> {item.difficulty}</span>
                   </div>
+                  <p className="mt-3 text-xs font-extrabold text-saffron-deep dark:text-saffron">
+                    Tap to cook &amp; open recipe <ArrowRight className="ml-1 inline h-3.5 w-3.5" />
+                  </p>
                 </div>
-              </article>
+              </button>
             ))}
           </div>
         </div>
